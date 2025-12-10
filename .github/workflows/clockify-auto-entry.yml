@@ -1,0 +1,32 @@
+name: Clockify Auto Entry
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    # Runs daily at 09:00 PKT (UTC+5) => 04:00 UTC.
+    - cron: "0 4 * * *"
+
+jobs:
+  run-clockify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Clockify auto entry
+        env:
+          CLOCKIFY_API_KEY: ${{ secrets.CLOCKIFY_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          CLOCKIFY_PROJECT_ID: ${{ secrets.CLOCKIFY_PROJECT_ID }}
+          CLOCKIFY_PROJECT_NAME: ${{ secrets.CLOCKIFY_PROJECT_NAME }}
+          # No need to delay in CI
+          RUN_DELAY_MINUTES: "0"
+        run: python clockify_auto_entry.py
