@@ -208,6 +208,7 @@ def main():
     
     # Initialize client
     client = ClockifyClient(API_KEY)
+    status = "unknown"  # entry_created | entry_exists | error
     
     try:
         # Get user info
@@ -237,6 +238,7 @@ def main():
         if total_hours >= MINIMUM_HOURS:
             print(f"\n✓ Already logged {total_hours:.2f} hours (>= {MINIMUM_HOURS} hours)")
             print("  No action needed!")
+            status = "entry_exists"
         else:
             print(f"\n⚠ Only {total_hours:.2f} hours logged (< {MINIMUM_HOURS} hours)")
             print(f"  Adding bulk entry for {MINIMUM_HOURS} hours (12:00 PM - 6:00 PM)...")
@@ -255,17 +257,25 @@ def main():
             print(f"  Description: {BULK_ENTRY_DESCRIPTION}")
             print(f"  Project: {TRAINING_PROJECT_NAME}")
             print(f"  Duration: 6 hours (12:00 PM - 6:00 PM)")
+            status = "entry_created"
         
         print("\n" + "=" * 60)
         print("Script completed successfully!")
         print("=" * 60)
+        if status == "unknown":
+            status = "entry_exists"
+        print(f"STATUS:{status.upper()}")
         
     except requests.exceptions.HTTPError as e:
         print(f"\n✗ API Error: {e}")
         if e.response is not None:
             print(f"  Response: {e.response.text}")
+        status = "error"
+        print(f"STATUS:{status.upper()}")
     except Exception as e:
         print(f"\n✗ Error: {e}")
+        status = "error"
+        print(f"STATUS:{status.upper()}")
 
 
 if __name__ == "__main__":

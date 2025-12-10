@@ -11,14 +11,23 @@ if [ -f .env ]; then
   set +a
 fi
 
-/usr/bin/python3 clockify_auto_entry.py
+script_output=$(/usr/bin/python3 clockify_auto_entry.py 2>&1)
 exit_code=$?
+printf "%s\n" "$script_output"
 
-msg="Clockify auto entry ran. Status=${exit_code}"
-color="3066993" # green
-if [ $exit_code -ne 0 ]; then
-  msg="Clockify auto entry FAILED. Check logs."
-  color="15158332" # red
+if echo "$script_output" | grep -q "STATUS:ENTRY_CREATED"; then
+  msg="Clockify training entry added."
+  color="3066993" # green
+elif echo "$script_output" | grep -q "STATUS:ENTRY_EXISTS"; then
+  msg="Clockify training entry already exists."
+  color="16776960" # yellow
+else
+  msg="Clockify auto entry ran. Status=${exit_code}"
+  color="3066993" # green
+  if [ $exit_code -ne 0 ]; then
+    msg="Clockify auto entry FAILED. Check logs."
+    color="15158332" # red
+  fi
 fi
 
 if [ -z "${DISCORD_WEBHOOK_URL:-}" ]; then
